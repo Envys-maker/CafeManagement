@@ -1,7 +1,9 @@
 package com.cafe.service;
 
 import com.cafe.model.*;
+import com.cafe.util.ProductImageStore;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -19,6 +21,11 @@ public class DataStore {
 
     private DataStore() {
         seedSampleData();
+        try {
+            ProductImageStore.restoreImages(products);
+        } catch (IOException e) {
+            throw new IllegalStateException("Không thể tải danh sách ảnh sản phẩm.", e);
+        }
     }
 
     public static DataStore getInstance() {

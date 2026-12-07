@@ -9,6 +9,7 @@ public class Product {
     private double price;
     private int stock;
     private String description;
+    private String imagePath;
     private boolean available;
 
     public Product() {
@@ -43,6 +44,9 @@ public class Product {
 
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
+
+    public String getImagePath() { return imagePath; }
+    public void setImagePath(String imagePath) { this.imagePath = imagePath; }
 
     public boolean isAvailable() { return available && stock > 0; }
     public void setAvailable(boolean available) { this.available = available; }

@@ -3,6 +3,7 @@ package com.cafe.ui;
 import com.cafe.MainApp;
 import com.cafe.model.Product;
 import com.cafe.service.DataStore;
+import com.cafe.util.ProductImageStore;
 import com.cafe.util.UIHelper;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -14,6 +15,11 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
+import javafx.scene.image.ImageView;
+import javafx.stage.FileChooser;
+
+import java.io.File;
+import java.io.IOException;
 
 public class MenuView {
 
@@ -148,6 +154,43 @@ public class MenuView {
         TextArea descArea = new TextArea(existing != null ? existing.getDescription() : "");
         descArea.setPrefRowCount(3);
 
+        File[] selectedImage = new File[1];
+        ImageView imagePreview = new ImageView();
+        imagePreview.setFitWidth(150);
+        imagePreview.setFitHeight(90);
+        imagePreview.setPreserveRatio(true);
+        Label imageStatus = new Label(existing != null && existing.getImagePath() != null
+                ? "Đã có ảnh sản phẩm" : "Chưa chọn ảnh");
+        if (existing != null && existing.getImagePath() != null) {
+            try {
+                imagePreview.setImage(ProductImageStore.loadImage(
+                        new File(existing.getImagePath()), 150, 90));
+            } catch (IOException ex) {
+                imageStatus.setText("Không thể tải ảnh hiện tại");
+            }
+        }
+
+        Button chooseImageBtn = new Button("Chọn ảnh...");
+        chooseImageBtn.setOnAction(e -> {
+            FileChooser chooser = new FileChooser();
+            chooser.setTitle("Chọn ảnh sản phẩm");
+            chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(
+                    "Hình ảnh", "*.png", "*.jpg", "*.jpeg", "*.gif", "*.bmp"));
+            File file = chooser.showOpenDialog(app.getPrimaryStage());
+            if (file != null) {
+                try {
+                    imagePreview.setImage(ProductImageStore.loadImage(file, 150, 90));
+                    imageStatus.setText(file.getName());
+                    selectedImage[0] = file;
+                } catch (IOException ex) {
+                    new Alert(Alert.AlertType.ERROR, ex.getMessage()).showAndWait();
+                }
+            }
+        });
+        VBox imageControls = new VBox(8, imageStatus, chooseImageBtn);
+        HBox imagePicker = new HBox(12, imagePreview, imageControls);
+        imagePicker.setAlignment(Pos.CENTER_LEFT);
+
         grid.add(new Label("Tên món:"), 0, 0);
         grid.add(nameField, 1, 0);
         grid.add(new Label("Loại:"), 0, 1);
@@ -158,6 +201,8 @@ public class MenuView {
         grid.add(stockField, 1, 3);
         grid.add(new Label("Mô tả:"), 0, 4);
         grid.add(descArea, 1, 4);
+        grid.add(new Label("Hình ảnh:"), 0, 5);
+        grid.add(imagePicker, 1, 5);
 
         dialog.getDialogPane().setContent(grid);
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
@@ -181,12 +226,22 @@ public class MenuView {
         });
 
         dialog.showAndWait().ifPresent(p -> {
-            if (existing == null) {
-                store.addProduct(p);
-            } else {
-                store.updateProduct(p);
+            try {
+                if (selectedImage[0] != null) {
+                    ProductImageStore.saveImage(p, selectedImage[0]);
+                } else {
+                    ProductImageStore.rememberImage(p);
+                }
+                if (existing == null) {
+                    store.addProduct(p);
+                } else {
+                    store.updateProduct(p);
+                }
+                refreshTable();
+            } catch (IOException ex) {
+                new Alert(Alert.AlertType.ERROR,
+                        "Không thể lưu ảnh sản phẩm: " + ex.getMessage()).showAndWait();
             }
-            refreshTable();
         });
     }
 

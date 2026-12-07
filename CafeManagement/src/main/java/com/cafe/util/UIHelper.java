@@ -61,25 +61,29 @@ public class UIHelper {
      * Nút chính màu Emerald
      */
     public static Button createPrimaryButton(String text) {
+        return createPrimaryButton(text, WHITE);
+    }
+
+    public static Button createPrimaryButton(String text, String textColor) {
         Button btn = new Button(text);
         btn.setFont(Font.font("System", FontWeight.SEMI_BOLD, 14));
         btn.setStyle(
             "-fx-background-color: " + EMERALD + ";" +
-            "-fx-text-fill: white;" +
+            "-fx-text-fill: " + textColor + ";" +
             "-fx-background-radius: 12;" +
             "-fx-padding: 10 22 10 22;" +
             "-fx-cursor: hand;"
         );
         btn.setOnMouseEntered(e -> btn.setStyle(
             "-fx-background-color: " + EMERALD_DARK + ";" +
-            "-fx-text-fill: white;" +
+            "-fx-text-fill: " + textColor + ";" +
             "-fx-background-radius: 12;" +
             "-fx-padding: 10 22 10 22;" +
             "-fx-cursor: hand;"
         ));
         btn.setOnMouseExited(e -> btn.setStyle(
             "-fx-background-color: " + EMERALD + ";" +
-            "-fx-text-fill: white;" +
+            "-fx-text-fill: " + textColor + ";" +
             "-fx-background-radius: 12;" +
             "-fx-padding: 10 22 10 22;" +
             "-fx-cursor: hand;"
